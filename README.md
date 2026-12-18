@@ -14,6 +14,7 @@ HTML, CSS, vanilla JS - Supabase (Auth + PostgreSQL + RLS) - Cloudflare Pages - 
 - The Supabase **service_role** key and any M-Pesa Daraja secrets must NEVER be in this repo or frontend.
 
 ## Setup (Stage 2)
-1. Create a Supabase project, then run `supabase/01_core_schema.sql` in the SQL Editor.
+1. In a new Supabase project, run `supabase/01_core_schema.sql`, then `supabase/02_stage2_upgrade.sql` in the SQL Editor.
+   If you already ran the earlier core schema in your project, run only `supabase/02_stage2_upgrade.sql`. It upgrades the existing tables without dropping data.
 2. Put your Project URL and anon/publishable key in `js/config.js`.
 3. Open `register.html` and create a test account.

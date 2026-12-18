@@ -1,6 +1,8 @@
 -- =====================================================================
 -- BiasharaTrack Lite - Stage 2: core multi-tenant foundation
 -- Run this ONCE in Supabase: SQL Editor -> New query -> paste -> Run.
+-- Fresh-project bootstrap only. Existing projects should use
+-- 02_stage2_upgrade.sql instead of rerunning this file.
 -- It creates: profiles, businesses, business_members + security rules (RLS)
 -- + an automatic "create my business when I register" trigger.
 -- =====================================================================

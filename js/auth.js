@@ -87,7 +87,9 @@ async function handleRegister(event) {
   const password     = byId("password").value;
 
   if (fullName.length < 2)           return showMessage("Enter your full name.");
-  if (businessName.length < 2)       return showMessage("Enter your business name.");
+  if (businessName.length < 2 || businessName.length > 120) {
+    return showMessage("Business name must be between 2 and 120 characters.");
+  }
   if (phone && !isValidKenyanPhone(phone)) return showMessage("Enter a valid Kenyan phone number, like 0712 345 678.");
   if (!isValidEmail(email))          return showMessage("Enter a valid email address.");
   if (password.length < 8)           return showMessage("Your password must have at least 8 characters.");
@@ -95,7 +97,7 @@ async function handleRegister(event) {
   setLoading(true, "Creating your account…", "Create account");
 
   // The `data` below is stored as user metadata.
-  // Our database trigger (handle_new_user) reads it to create the profile and the business.
+  // Our database trigger (handle_new_auth_user) reads it to create the profile and business.
   const { data, error } = await db.auth.signUp({
     email,
     password,
