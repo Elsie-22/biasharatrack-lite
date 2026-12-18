@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f8fb">
+    <meta name="description" content="Create a BiasharaTrack Lite account for your business.">
+    <title>Create account · BiasharaTrack Lite</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/auth.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="js/config.js" defer></script>
+    <script src="js/supabase-client.js" defer></script>
+    <script src="js/auth.js" defer></script>
+  </head>
+  <body>
+    <main class="auth-shell">
+      <a class="brand" href="index.html" aria-label="BiasharaTrack Lite home">
+        <span class="brand-mark" aria-hidden="true">B</span>
+        <span>BiasharaTrack <small>Lite</small></span>
+      </a>
+      <section class="auth-card" aria-labelledby="page-title">
+        <div class="auth-heading">
+          <p class="eyebrow">A FRESH START</p>
+          <h1 id="page-title">Set up your business</h1>
+          <p>One place to keep track of the work you put in.</p>
+        </div>
+        <p class="form-message" id="form-message" role="status" aria-live="polite" hidden></p>
+        <form id="auth-form" data-auth-form="register" novalidate>
+          <label for="full-name">Your name</label>
+          <input id="full-name" name="full_name" type="text" autocomplete="name" required maxlength="120" placeholder="e.g. Wanjiru Njeri">
+          <label for="business-name">Business name</label>
+          <input id="business-name" name="business_name" type="text" autocomplete="organization" required maxlength="120" placeholder="e.g. Mama Njeri Supermarket">
+          <label for="email">Email address</label>
+          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
+          <label for="confirm-password">Confirm password</label>
+          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter your password again">
+          <button class="auth-submit" type="submit">Create account</button>
+        </form>
+        <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
+      </section>
+      <p class="auth-footer">Your business, in good hands.</p>
+    </main>
+  </body>
+</html>

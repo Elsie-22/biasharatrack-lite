@@ -272,6 +272,21 @@ button { cursor: pointer; }
 .legend-list strong { margin-left: auto; }
 
 .footnote { margin-top: 28px; text-align: center; }
+.dashboard-status {
+  margin: 0 0 18px;
+  padding: 11px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+  color: var(--ink-600);
+  font-size: 13px;
+}
+.dashboard-status.is-error {
+  border-color: #fecaca;
+  background: var(--red-50);
+  color: var(--red-600);
+}
+.dashboard-status[hidden] { display: none; }
 
 /* ---------- 8) Responsive ---------- */
 @media (max-width: 1180px) {

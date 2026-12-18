@@ -1,20 +1,22 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f8fb">
+  <meta name="description" content="A live view of your BiasharaTrack business sales, stock, and expenses.">
   <title>Dashboard · BiasharaTrack Lite</title>
-
-  <!-- Font: Manrope (falls back to system fonts if offline) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-
-  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/supabase-client.js" defer></script>
+  <script src="js/dashboard.js" defer></script>
 </head>
 <body>
-
-  <!-- Icon sprite: define each icon once, reuse with <use href="#i-name"> -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></symbol>
     <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.7 12.4a2 2 0 002 1.6h8.1a2 2 0 002-1.5L21 8H6"/></symbol>
@@ -37,77 +39,64 @@
   </svg>
 
   <div class="app" id="app">
-
-    <!-- ============ SIDEBAR ============ -->
     <aside class="sidebar" id="sidebar" aria-label="Main navigation">
-      <div class="brand">
+      <a class="brand" href="dashboard.html">
         <span class="brand-mark">B</span>
         <span class="brand-name">BiasharaTrack <small>Lite</small></span>
+      </a>
+      <div class="biz-switch">
+        <span class="biz-avatar" id="bizInitials">BT</span>
+        <span class="biz-text"><strong id="bizName">Your business</strong><small id="bizPlan">Starter plan</small></span>
       </div>
-
-      <!-- Business switcher (later: lists all businesses the user belongs to) -->
-      <button class="biz-switch" type="button">
-        <span class="biz-avatar" id="bizInitials">MN</span>
-        <span class="biz-text">
-          <strong id="bizName">Mama Njeri Supermarket</strong>
-          <small id="bizPlan">Business plan</small>
-        </span>
-      </button>
-
-      <nav class="nav">
-        <a class="nav-link is-active" href="dashboard.html" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-cart"/></svg>Sales</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-box"/></svg>Products</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-layers"/></svg>Inventory</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-users"/></svg>Customers</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-card"/></svg>Debts <span class="nav-count" id="debtCount">0</span></a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-receipt"/></svg>Expenses</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-truck"/></svg>Suppliers</a>
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-chart"/></svg>Reports</a>
+      <nav class="nav" aria-label="Workspace">
+        <a class="nav-link is-active" href="#overview" aria-current="page"><svg class="icon"><use href="#i-grid"/></svg>Dashboard</a>
+        <a class="nav-link" href="#recent-sales"><svg class="icon"><use href="#i-cart"/></svg>Sales</a>
+        <a class="nav-link" href="#low-stock"><svg class="icon"><use href="#i-box"/></svg>Products</a>
+        <a class="nav-link" href="#low-stock"><svg class="icon"><use href="#i-layers"/></svg>Inventory</a>
+        <a class="nav-link" href="#debts"><svg class="icon"><use href="#i-users"/></svg>Customers</a>
+        <a class="nav-link" href="#debts"><svg class="icon"><use href="#i-card"/></svg>Debts <span class="nav-count" id="debtCount">0</span></a>
+        <a class="nav-link" href="#sales-expenses"><svg class="icon"><use href="#i-receipt"/></svg>Expenses</a>
+        <a class="nav-link" href="#sales-expenses"><svg class="icon"><use href="#i-truck"/></svg>Suppliers</a>
+        <a class="nav-link" href="#sales-expenses"><svg class="icon"><use href="#i-chart"/></svg>Reports</a>
       </nav>
-
       <div class="sidebar-foot">
-        <a class="nav-link" href="#"><svg class="icon"><use href="#i-settings"/></svg>Settings</a>
-        <div class="user">
-          <span class="user-avatar">WN</span>
-          <span class="user-text"><strong>Wanjiru Njeri</strong><small>Owner</small></span>
-          <button class="icon-btn on-dark" type="button" title="Log out" aria-label="Log out"><svg class="icon"><use href="#i-logout"/></svg></button>
+        <a class="nav-link" href="#account"><svg class="icon"><use href="#i-settings"/></svg>Account</a>
+        <div class="user" id="account">
+          <span class="user-avatar" id="userAvatar">BT</span>
+          <span class="user-text"><strong id="userName">Your account</strong><small id="userEmail">Signed in</small></span>
+          <button class="icon-btn on-dark" id="logoutBtn" type="button" title="Sign out" aria-label="Sign out"><svg class="icon"><use href="#i-logout"/></svg></button>
         </div>
       </div>
     </aside>
     <div class="scrim" id="scrim"></div>
-
-    <!-- ============ MAIN WORKSPACE ============ -->
     <div class="main">
-
       <header class="topbar">
         <button class="icon-btn only-mobile" id="menuBtn" type="button" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false"><svg class="icon"><use href="#i-menu"/></svg></button>
         <label class="search">
           <svg class="icon"><use href="#i-search"/></svg>
-          <input type="search" placeholder="Search products, customers, receipts" aria-label="Search" />
+          <input type="search" id="dashboardSearch" placeholder="Search recent sales" aria-label="Search recent sales">
         </label>
         <button class="icon-btn" type="button" aria-label="Notifications"><svg class="icon"><use href="#i-bell"/></svg><span class="dot"></span></button>
-        <button class="btn btn-primary" type="button"><svg class="icon"><use href="#i-plus"/></svg><span>New sale</span></button>
+        <button class="btn btn-primary" type="button" id="newSaleBtn"><svg class="icon"><use href="#i-plus"/></svg><span>New sale</span></button>
       </header>
 
-      <main class="content">
-
+      <main class="content" id="overview">
         <div class="page-head">
           <div>
-            <h1 id="greeting">Good morning</h1>
+            <h1 id="greeting">Your dashboard</h1>
             <p class="muted" id="todayDate"></p>
           </div>
         </div>
+        <p class="dashboard-status" id="dashboardStatus" role="status" aria-live="polite">Loading your business data…</p>
 
-        <!-- The one memorable element: today's takings, split cash vs M-Pesa -->
         <section class="takings" aria-labelledby="takingsTitle">
           <div class="takings-main">
-            <h2 id="takingsTitle">Today's takings</h2>
+            <h2 id="takingsTitle">Today’s takings</h2>
             <p class="takings-amount" id="takingsAmount">KSh 0</p>
             <p class="takings-sub" id="takingsSub"></p>
           </div>
           <div class="takings-split">
-            <div class="split-bar" role="img" id="splitBar" aria-label="Cash and M-Pesa split">
+            <div class="split-bar" role="img" id="splitBar" aria-label="Cash, M-Pesa, and credit split">
               <span class="split-cash" id="splitCash"></span>
               <span class="split-mpesa" id="splitMpesa"></span>
               <span class="split-credit" id="splitCredit"></span>
@@ -120,35 +109,23 @@
           </div>
         </section>
 
-        <!-- Stat cards -->
-        <section class="stats" id="stats" aria-label="Key numbers"></section>
+        <section class="stats" id="stats" aria-label="Key business numbers"></section>
 
-        <!-- Charts row -->
-        <section class="grid grid-2-1">
+        <section class="grid grid-2-1" id="sales-expenses">
           <article class="card">
-            <div class="card-head">
-              <h2>Sales vs expenses</h2>
-              <span class="muted small">Last 7 days</span>
-            </div>
+            <div class="card-head"><h2>Sales vs expenses</h2><span class="muted small">Last 7 days</span></div>
             <div class="chart-box"><canvas id="salesChart" aria-label="Sales and expenses for the last 7 days" role="img"></canvas></div>
           </article>
           <article class="card">
-            <div class="card-head">
-              <h2>Sales by category</h2>
-              <span class="muted small">This month</span>
-            </div>
+            <div class="card-head"><h2>Sales by category</h2><span class="muted small">This month</span></div>
             <div class="chart-box chart-box-sm"><canvas id="categoryChart" aria-label="Sales by product category" role="img"></canvas></div>
             <ul class="legend-list" id="categoryLegend"></ul>
           </article>
         </section>
 
-        <!-- Tables row -->
         <section class="grid grid-2-1">
-          <article class="card">
-            <div class="card-head">
-              <h2>Recent sales</h2>
-              <a class="link" href="#">View all sales</a>
-            </div>
+          <article class="card" id="recent-sales">
+            <div class="card-head"><h2>Recent sales</h2></div>
             <div class="table-wrap">
               <table class="table">
                 <thead><tr><th>Receipt</th><th>Customer</th><th>Payment</th><th class="num">Amount</th></tr></thead>
@@ -156,21 +133,15 @@
               </table>
             </div>
           </article>
-          <article class="card">
-            <div class="card-head">
-              <h2>Low stock</h2>
-              <a class="link" href="#">Open inventory</a>
-            </div>
+          <article class="card" id="low-stock">
+            <div class="card-head"><h2>Low stock</h2></div>
             <ul class="list" id="lowStockList"></ul>
           </article>
         </section>
 
         <section class="grid grid-2-1">
-          <article class="card">
-            <div class="card-head">
-              <h2>Customers who owe you</h2>
-              <a class="link" href="#">View all debts</a>
-            </div>
+          <article class="card" id="debts">
+            <div class="card-head"><h2>Customers who owe you</h2></div>
             <div class="table-wrap">
               <table class="table">
                 <thead><tr><th>Customer</th><th>Phone</th><th>Last purchase</th><th class="num">Balance</th></tr></thead>
@@ -179,21 +150,13 @@
             </div>
           </article>
           <article class="card">
-            <div class="card-head">
-              <h2>Top products</h2>
-              <span class="muted small">This month</span>
-            </div>
+            <div class="card-head"><h2>Top products</h2><span class="muted small">This month</span></div>
             <ul class="list" id="topProducts"></ul>
           </article>
         </section>
-
-        <p class="footnote muted small">Showing sample data. In the next stage this will load from your Supabase database.</p>
+        <p class="footnote muted small" id="dashboardFootnote">Your business data is private to your workspace.</p>
       </main>
     </div>
   </div>
-
-  <!-- Chart.js (pinned version) -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
-  <script src="js/dashboard.js"></script>
 </body>
 </html>
