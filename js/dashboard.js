@@ -505,22 +505,23 @@ async function initializeDashboard() {
     return;
   }
 
-  const { data: authData, error: authError } = await client.auth.getUser();
+  const { data: authData, error: authError } = await client.auth.getSession();
   if (authError) throw new Error(authError.message);
-  if (!authData.user) {
+  if (!authData.session) {
     window.location.replace("login.html");
     return;
   }
+  const authUser = authData.session.user;
 
   const [business, profileResult] = await Promise.all([
-    getBusiness(client, authData.user),
-    client.from("profiles").select("full_name").eq("id", authData.user.id).maybeSingle()
+    getBusiness(client, authUser),
+    client.from("profiles").select("full_name").eq("id", authUser.id).maybeSingle()
   ]);
   if (profileResult.error) throw new Error(profileResult.error.message);
   const user = {
-    id: authData.user.id,
-    email: authData.user.email || "",
-    full_name: profileResult.data?.full_name || authData.user.user_metadata?.full_name || ""
+    id: authUser.id,
+    email: authUser.email || "",
+    full_name: profileResult.data?.full_name || authUser.user_metadata?.full_name || ""
   };
   const range = getDashboardRange();
   const data = await loadDashboardData(client, business, range);
