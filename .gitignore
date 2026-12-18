@@ -1,0 +1,6 @@
+# Secrets and local files - never commit these
+.env
+.env.*
+node_modules/
+.DS_Store
+Thumbs.db
