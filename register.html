@@ -1,49 +1,85 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f6f8fb">
-    <meta name="description" content="Create a BiasharaTrack Lite account for your business.">
-    <title>Create account · BiasharaTrack Lite</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="css/auth.css">
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
-    <script src="js/config.js" defer></script>
-    <script src="js/supabase-client.js" defer></script>
-    <script src="js/auth.js" defer></script>
-  </head>
-  <body>
-    <main class="auth-shell">
-      <a class="brand" href="index.html" aria-label="BiasharaTrack Lite home">
-        <span class="brand-mark" aria-hidden="true">B</span>
-        <span>BiasharaTrack <small>Lite</small></span>
-      </a>
-      <section class="auth-card" aria-labelledby="page-title">
-        <div class="auth-heading">
-          <p class="eyebrow">A FRESH START</p>
-          <h1 id="page-title">Set up your business</h1>
-          <p>One place to keep track of the work you put in.</p>
-        </div>
-        <p class="form-message" id="form-message" role="status" aria-live="polite" hidden></p>
-        <form id="auth-form" data-auth-form="register" novalidate>
-          <label for="full-name">Your name</label>
-          <input id="full-name" name="full_name" type="text" autocomplete="name" required maxlength="120" placeholder="e.g. Wanjiru Njeri">
-          <label for="business-name">Business name</label>
-          <input id="business-name" name="business_name" type="text" autocomplete="organization" required maxlength="120" placeholder="e.g. Mama Njeri Supermarket">
-          <label for="email">Email address</label>
-          <input id="email" name="email" type="email" autocomplete="email" required placeholder="you@example.com">
-          <label for="password">Password</label>
-          <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required placeholder="At least 8 characters">
-          <label for="confirm-password">Confirm password</label>
-          <input id="confirm-password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required placeholder="Enter your password again">
-          <button class="auth-submit" type="submit">Create account</button>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Create account · BiasharaTrack Lite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/auth.css" />
+</head>
+<body>
+  <div class="auth">
+    <aside class="auth-aside">
+      <div class="brand" style="padding:0">
+        <span class="brand-mark">B</span>
+        <span class="brand-name">BiasharaTrack <small>Lite</small></span>
+      </div>
+      <div>
+        <h2>Know what you sold, what you are owed and what is left on the shelf.</h2>
+        <ul class="auth-points">
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>Record cash, M-Pesa and credit sales in seconds</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>Stock updates by itself after every sale</li>
+          <li><span class="tick"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg></span>See which customers owe you and how much</li>
+        </ul>
+      </div>
+      <p class="auth-plans">Plans from KSh 300 a month. Try it free for 14 days.</p>
+    </aside>
+    <main class="auth-main">
+      <div class="auth-card">
+        <div class="auth-mobile-brand"><span class="brand-mark" style="background:var(--green-500);color:#fff;width:34px;height:34px;border-radius:9px;display:grid;place-items:center">B</span>BiasharaTrack Lite</div>
+        <h1>Create your business account</h1>
+        <p class="lead">Free for 14 days. No card needed.</p>
+
+        <div class="form-message" id="formMessage" role="alert" hidden></div>
+
+        <form id="registerForm" novalidate>
+          <div class="field">
+            <label for="fullName">Your full name</label>
+            <input id="fullName" name="fullName" type="text" autocomplete="name" required />
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label for="businessName">Business name</label>
+              <input id="businessName" name="businessName" type="text" autocomplete="organization" required />
+            </div>
+            <div class="field">
+              <label for="businessType">Business type</label>
+              <select id="businessType" name="businessType">
+                <option value="retail">Retail shop</option>
+                <option value="supermarket">Supermarket</option>
+                <option value="boutique">Boutique</option>
+                <option value="hardware">Hardware shop</option>
+                <option value="pharmacy">Pharmacy</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="phone">Phone number <span class="hint">(optional)</span></label>
+            <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="0712 345 678" />
+          </div>
+          <div class="field">
+            <label for="email">Email</label>
+            <input id="email" name="email" type="email" autocomplete="email" required />
+          </div>
+          <div class="field">
+            <label for="password">Password <span class="hint">(at least 8 characters)</span></label>
+            <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required />
+          </div>
+          <button class="btn btn-primary btn-block" id="submitBtn" type="submit">Create account</button>
         </form>
-        <p class="auth-switch">Already have an account? <a href="login.html">Sign in</a></p>
-      </section>
-      <p class="auth-footer">Your business, in good hands.</p>
+
+        <p class="auth-switch">Already have an account? <a href="login.html">Log in</a></p>
+      </div>
     </main>
-  </body>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase-client.js"></script>
+  <script src="js/auth.js"></script>
+</body>
 </html>

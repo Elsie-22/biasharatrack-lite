@@ -1,113 +1,123 @@
+/* =========================================================
+   auth.js - powers login.html AND register.html
+   ========================================================= */
 "use strict";
 
-function showAuthMessage(message, isError = false) {
-  const element = document.querySelector("#form-message");
-  element.textContent = message;
-  element.hidden = false;
-  element.classList.toggle("is-error", isError);
+const byId = (id) => document.getElementById(id);
+
+/* ---------- Small helpers ---------- */
+function showMessage(text, type = "error") {
+  const box = byId("formMessage");
+  box.textContent = text;                 // textContent (not innerHTML) = safe
+  box.className = "form-message " + type;
+  box.hidden = false;
+}
+function clearMessage() { byId("formMessage").hidden = true; }
+
+function setLoading(isLoading, loadingText, normalText) {
+  const btn = byId("submitBtn");
+  btn.disabled = isLoading;
+  btn.textContent = isLoading ? loadingText : normalText;
 }
 
-function setFormBusy(form, busy) {
-  const button = form.querySelector('button[type="submit"]');
-  button.disabled = busy;
-  button.textContent = busy
-    ? (form.dataset.authForm === "register" ? "Creating account…" : "Signing in…")
-    : (form.dataset.authForm === "register" ? "Create account" : "Sign in");
+// Turn technical Supabase errors into messages a shop owner understands
+function friendlyError(error) {
+  const msg = String((error && error.message) || "").toLowerCase();
+  if (msg.includes("invalid login"))        return "Wrong email or password. Please try again.";
+  if (msg.includes("email not confirmed"))  return "Please confirm your email first. Check your inbox for our message.";
+  if (msg.includes("already registered"))   return "An account with this email already exists. Try logging in.";
+  if (msg.includes("rate limit"))           return "Too many attempts. Please wait a few minutes and try again.";
+  if (msg.includes("password"))             return "Your password is too weak. Use at least 8 characters.";
+  if (msg.includes("fetch") || msg.includes("network")) return "Cannot reach the server. Check your internet connection.";
+  if (msg.includes("database error"))       return "We could not set up your business. Check the business name and try again.";
+  return "Something went wrong. Please try again.";
 }
 
-async function handleLogin(form, client) {
-  const formData = new FormData(form);
-  const { error } = await client.auth.signInWithPassword({
-    email: String(formData.get("email")).trim(),
-    password: String(formData.get("password"))
-  });
+const isValidEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+// Kenyan mobile: 07xx, 01xx, 2547xx, +2547xx ...
+const isValidKenyanPhone = (v) => /^(?:\+?254|0)[17]\d{8}$/.test(v.replace(/[\s-]/g, ""));
 
-  if (error) {
-    showAuthMessage(error.message, true);
+/* ---------- On page load ---------- */
+document.addEventListener("DOMContentLoaded", async () => {
+  if (!isConfigured) {
+    showMessage("Setup needed: open js/config.js and add your Supabase URL and anon key.");
+    byId("submitBtn").disabled = true;
     return;
   }
+
+  // Already logged in? Skip straight to the dashboard.
+  const { data: { session } } = await db.auth.getSession();
+  if (session) { window.location.replace("dashboard.html"); return; }
+
+  const loginForm = byId("loginForm");
+  const registerForm = byId("registerForm");
+  if (loginForm) loginForm.addEventListener("submit", handleLogin);
+  if (registerForm) registerForm.addEventListener("submit", handleRegister);
+});
+
+/* ---------- Login ---------- */
+async function handleLogin(event) {
+  event.preventDefault();          // stop the browser reloading the page
+  clearMessage();
+
+  const email = byId("email").value.trim();
+  const password = byId("password").value;
+
+  if (!isValidEmail(email)) return showMessage("Enter a valid email address.");
+  if (!password)            return showMessage("Enter your password.");
+
+  setLoading(true, "Logging in…", "Log in");
+  const { error } = await db.auth.signInWithPassword({ email, password });
+  setLoading(false, "", "Log in");
+
+  if (error) return showMessage(friendlyError(error));
   window.location.replace("dashboard.html");
 }
 
-async function handleRegistration(form, client) {
-  const formData = new FormData(form);
-  const fullName = String(formData.get("full_name")).trim();
-  const businessName = String(formData.get("business_name")).trim();
-  const password = String(formData.get("password"));
-  const confirmation = String(formData.get("confirm_password"));
+/* ---------- Register ---------- */
+async function handleRegister(event) {
+  event.preventDefault();
+  clearMessage();
 
-  if (password.length < 8) {
-    showAuthMessage("Use a password with at least 8 characters.", true);
-    return;
-  }
-  if (password !== confirmation) {
-    showAuthMessage("The passwords do not match.", true);
-    return;
-  }
+  const fullName     = byId("fullName").value.trim();
+  const businessName = byId("businessName").value.trim();
+  const businessType = byId("businessType").value;
+  const phone        = byId("phone").value.trim();
+  const email        = byId("email").value.trim();
+  const password     = byId("password").value;
 
-  const redirectTo = new URL("dashboard.html", window.location.href).href;
-  const { data, error } = await client.auth.signUp({
-    email: String(formData.get("email")).trim(),
+  if (fullName.length < 2)           return showMessage("Enter your full name.");
+  if (businessName.length < 2)       return showMessage("Enter your business name.");
+  if (phone && !isValidKenyanPhone(phone)) return showMessage("Enter a valid Kenyan phone number, like 0712 345 678.");
+  if (!isValidEmail(email))          return showMessage("Enter a valid email address.");
+  if (password.length < 8)           return showMessage("Your password must have at least 8 characters.");
+
+  setLoading(true, "Creating your account…", "Create account");
+
+  // The `data` below is stored as user metadata.
+  // Our database trigger (handle_new_user) reads it to create the profile and the business.
+  const { data, error } = await db.auth.signUp({
+    email,
     password,
     options: {
-      data: { full_name: fullName, business_name: businessName },
-      emailRedirectTo: redirectTo
+      data: { full_name: fullName, business_name: businessName, business_type: businessType, phone },
+      emailRedirectTo: window.location.origin + "/login.html"
     }
   });
 
-  if (error) {
-    showAuthMessage(error.message, true);
-    return;
+  setLoading(false, "", "Create account");
+
+  if (error) return showMessage(friendlyError(error));
+
+  // With email confirmation ON, Supabase hides duplicates by returning a user with no identities.
+  if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+    return showMessage("An account with this email already exists. Try logging in.");
   }
 
   if (data.session) {
-    window.location.replace("dashboard.html");
-    return;
+    window.location.replace("dashboard.html");        // confirmation OFF: logged in already
+  } else {
+    byId("registerForm").reset();
+    showMessage("Account created. Check your email and click the confirmation link, then log in.", "success");
   }
-  showAuthMessage("Your account is ready. Check your email to confirm your address, then sign in.");
-  form.reset();
 }
-
-async function initializeAuthPage() {
-  const form = document.querySelector("#auth-form");
-  const client = window.biasharaSupabase;
-  if (!client) {
-    showAuthMessage(window.BIASHARA_SUPABASE_ERROR || "Supabase is not configured.", true);
-    form.querySelector('button[type="submit"]').disabled = true;
-    return;
-  }
-
-  const { data, error } = await client.auth.getSession();
-  if (error) {
-    showAuthMessage(error.message, true);
-    return;
-  }
-  if (data.session) {
-    window.location.replace("dashboard.html");
-    return;
-  }
-
-  form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-    if (!form.reportValidity()) return;
-
-    setFormBusy(form, true);
-    try {
-      if (form.dataset.authForm === "register") {
-        await handleRegistration(form, client);
-      } else {
-        await handleLogin(form, client);
-      }
-    } catch (error) {
-      showAuthMessage(error instanceof Error ? error.message : "The request could not be completed.", true);
-    } finally {
-      setFormBusy(form, false);
-    }
-  });
-}
-
-document.addEventListener("DOMContentLoaded", () => {
-  initializeAuthPage().catch((error) => {
-    showAuthMessage(error instanceof Error ? error.message : "Authentication could not be initialized.", true);
-  });
-});
